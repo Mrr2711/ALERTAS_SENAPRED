@@ -1,0 +1,28 @@
+name: Alertas SENAPRED
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+concurrency: alertas
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - uses: actions/cache/restore@v4
+        with:
+          path: vistos.json
+          key: vistos-${{ github.run_id }}
+          restore-keys: vistos-
+      - run: python alertas.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - uses: actions/cache/save@v4
+        with:
+          path: vistos.json
+          key: vistos-${{ github.run_id }}
